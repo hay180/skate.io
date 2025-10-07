@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐧 Ice Cutter.io</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="menuScreen" class="active">
+        <h1>🐧 Ice Cutter.io</h1>
+        <p class="subtitle">Explore a massive frozen world!</p>
+        <button onclick="startGame()">Play Now</button>
+        <div class="instructions">
+            <p><strong>How to Play:</strong></p>
+            <p>🎮 WASD or Arrow Keys to move</p>
+            <p>⚡ SHIFT to dash (5s boost, 20s cooldown)</p>
+            <p>✂️ Your trail cuts as you skate</p>
+            <p>🔄 Cross trails to complete loops!</p>
+            <p>⏱️ Holes appear after 0.4 seconds</p>
+            <p>🤖 Repair robots fill holes back in!</p>
+            <p>🟩 10 robots patrol the ice field!</p>
+            <p style="color: #fcd34d; margin-top: 0.5rem;">⚠️ Trails are safe - avoid the holes!</p>
+        </div>
+    </div>
+
+    <div id="connectingScreen">
+        <div class="spinner">🐧</div>
+        <h2 style="color: #2563eb; margin-bottom: 1rem;">Connecting to server...</h2>
+        <div class="dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    </div>
+
+    <div id="gameScreen">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+        <div id="playerInfo" class="ui-element">
+            <div style="font-size: 0.875rem; color: #6b7280;">Players Online</div>
+            <div id="playerCount" style="font-size: 2rem; font-weight: bold; color: #10b981;">1</div>
+            <div id="mapSize" style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">Map: 10000x10000</div>
+            <div id="dashCooldown" style="margin-top: 0.5rem; font-size: 0.75rem; color: #6b7280;"></div>
+        </div>
+
+        <div id="topMessage" class="ui-element" style="display: none;"></div>
+
+        <div id="leaderboard" class="ui-element">
+            <div class="leaderboard-title">Leaderboard</div>
+            <div id="leaderboardContent"></div>
+        </div>
+
+        <div id="minimap" class="ui-element">
+            <div class="minimap-title">Minimap</div>
+            <canvas class="minimap-canvas" width="120" height="120"></canvas>
+        </div>
+
+        <div id="instructions" class="ui-element">
+            <div style="font-size: 0.875rem; color: #6b7280;">⚡ SHIFT to dash (5s boost, 20s cooldown) • 🤖 Robots fix holes!</div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+
+</body>
+</html>
