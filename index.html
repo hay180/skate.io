@@ -10,6 +10,7 @@
     <div id="menuScreen" class="active">
         <h1>🐧 Ice Cutter.io</h1>
         <p class="subtitle">Explore a massive frozen world!</p>
+        <input type="text" id="usernameInput" placeholder="Enter your name..." maxlength="15" />
         <button onclick="startGame()">Play Now</button>
         <div class="instructions">
             <p><strong>How to Play:</strong></p>
@@ -18,8 +19,8 @@
             <p>✂️ Your trail cuts as you skate</p>
             <p>🔄 Cross trails to complete loops!</p>
             <p>⏱️ Holes appear after 0.4 seconds</p>
+            <p>🏆 Get points when others fall in your holes!</p>
             <p>🤖 Repair robots fill holes back in!</p>
-            <p>🟩 10 robots patrol the ice field!</p>
             <p style="color: #fcd34d; margin-top: 0.5rem;">⚠️ Trails are safe - avoid the holes!</p>
         </div>
     </div>
@@ -47,7 +48,7 @@
         <div id="topMessage" class="ui-element" style="display: none;"></div>
 
         <div id="leaderboard" class="ui-element">
-            <div class="leaderboard-title">Leaderboard</div>
+            <div class="leaderboard-title">🏆 Leaderboard</div>
             <div id="leaderboardContent"></div>
         </div>
 
