@@ -35,12 +35,18 @@ function generateRandomName() {
 }
 
 function startGame() {
+    // Get username from input or generate random one
+    let playerName = document.getElementById('usernameInput').value.trim();
+    if (!playerName) {
+        playerName = generateRandomName();
+    }
+
     document.getElementById('menuScreen').classList.remove('active');
     document.getElementById('connectingScreen').classList.add('active');
-    connectToServer();
+    connectToServer(playerName);
 }
 
-function connectToServer() {
+function connectToServer(playerName) {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}`;
 
@@ -48,7 +54,6 @@ function connectToServer() {
 
     ws.onopen = () => {
         console.log('Connected to server');
-        const playerName = generateRandomName();
         ws.send(JSON.stringify({
             type: 'join',
             name: playerName
@@ -97,9 +102,23 @@ function connectToServer() {
                     gameState.pendingCuts.push({
                         polygons: data.polygons,
                         createdAt: Date.now(),
-                        id: data.cutId
+                        id: data.cutId,
+                        createdBy: data.createdBy
                     });
                 }
+                break;
+
+            case 'scoreUpdate':
+                // Update player score
+                if (data.playerId === playerId) {
+                    gameState.player.kills = data.kills;
+                } else {
+                    const player = gameState.otherPlayers.find(p => p.id === data.playerId);
+                    if (player) {
+                        player.kills = data.kills;
+                    }
+                }
+                updateLeaderboard();
                 break;
 
             case 'robotUpdate':
@@ -175,7 +194,8 @@ function completeCut(trail) {
     const newPendingCut = {
         polygons: [simplifiedTrail.map(p => ({ x: p.x, y: p.y }))],
         createdAt: Date.now(),
-        id: Date.now()
+        id: Date.now(),
+        createdBy: playerId  // Track who created this hole
     };
 
     gameState.pendingCuts.push(newPendingCut);
@@ -185,7 +205,8 @@ function completeCut(trail) {
             type: 'cutCompleted',
             playerId: playerId,
             polygons: newPendingCut.polygons,
-            cutId: newPendingCut.id
+            cutId: newPendingCut.id,
+            createdBy: playerId
         }));
     }
 
@@ -206,10 +227,12 @@ function isPointInCutArea(x, y) {
 
             if (x < minX || x > maxX || y < minY || y > maxY) continue;
 
-            if (pointInPolygon(x, y, polygon)) return true;
+            if (pointInPolygon(x, y, polygon)) {
+                return { inHole: true, createdBy: area.createdBy };  // Return who created it
+            }
         }
     }
-    return false;
+    return { inHole: false };
 }
 
 function pointInPolygon(x, y, polygon) {
@@ -457,9 +480,20 @@ function gameLoop() {
             }
         }
 
-        if (isPointInCutArea(p.x, p.y)) {
+        const holeCheck = isPointInCutArea(p.x, p.y);
+        if (holeCheck.inHole) {
             p.alive = false;
             updateTopMessage();
+
+            // Award point to hole creator
+            if (holeCheck.createdBy && holeCheck.createdBy !== playerId && ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'playerKilled',
+                    killerId: holeCheck.createdBy,
+                    victimId: playerId
+                }));
+            }
+
             setTimeout(respawnPlayer, 2000);
         }
 
