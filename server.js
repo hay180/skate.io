@@ -304,7 +304,8 @@ wss.on('connection', (ws) => {
                 // Add cut area to game state
                 const newCut = {
                     polygons: data.polygons,
-                    id: data.cutId
+                    id: data.cutId,
+                    createdBy: data.createdBy
                 };
                 gameState.cutAreas.push(newCut);
 
@@ -318,10 +319,28 @@ wss.on('connection', (ws) => {
                     type: 'cutCompleted',
                     playerId: data.playerId,
                     polygons: data.polygons,
-                    cutId: data.cutId
+                    cutId: data.cutId,
+                    createdBy: data.createdBy
                 });
 
                 console.log(`Cut completed by player ${data.playerId}`);
+                break;
+
+            case 'playerKilled':
+                // Award point to killer
+                if (gameState.players.has(data.killerId)) {
+                    const killer = gameState.players.get(data.killerId);
+                    killer.kills = (killer.kills || 0) + 1;
+
+                    // Broadcast score update to all players
+                    broadcast({
+                        type: 'scoreUpdate',
+                        playerId: data.killerId,
+                        kills: killer.kills
+                    });
+
+                    console.log(`Player ${data.killerId} killed player ${data.victimId}. Score: ${killer.kills}`);
+                }
                 break;
 
             case 'respawn':
